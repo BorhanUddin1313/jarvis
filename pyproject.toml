@@ -15,6 +15,7 @@ dependencies = [
     "sounddevice>=0.4",
     "numpy",
     "openwakeword>=0.6",
+    "yt-dlp",
 ]
 
 [project.optional-dependencies]

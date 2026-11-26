@@ -15,6 +15,11 @@ from jarvis.voice.endpoint import Endpointer
 from jarvis.voice.piper_speaker import PiperSpeaker
 from jarvis.voice.wake import WakeWordDetector
 from jarvis.voice.whisper_listener import WhisperTranscriber
+from jarvis.skills.apps import OpenAppSkill
+from jarvis.skills.volume import VolumeSkill
+from jarvis.skills.notes import NoteSkill
+from jarvis.skills.search import WebSearchSkill
+from jarvis.skills.music import PlayMusicSkill
 
 logger = logging.getLogger(__name__)
 
@@ -24,13 +29,26 @@ EXIT_WORDS = {"exit", "quit", "bye"}
 def build_assistant(settings: Settings) -> tuple[Brain, Router]:
     clock = ClockSkill()
     joke = JokeSkill()
+    apps = OpenAppSkill()
+    volume = VolumeSkill()
+    search = WebSearchSkill()
+    notes = NoteSkill()
+    music = PlayMusicSkill()
 
-    router = Router([joke, GreetingSkill(), clock], fallback=lambda text: OFFLINE_REPLY)
+    router = Router(
+        [joke, notes, search, apps, volume, GreetingSkill(), clock, music],
+        fallback=lambda text: OFFLINE_REPLY,
+    )
     llm = OllamaLLM(model=settings.llm_model, base_url=settings.ollama_url)
 
     # Small models overuse tools, so only offer ones whose keywords match.
     # Try shortlist=False once a larger model is available.
-    brain = Brain(llm, tools=[clock, joke], offline=router.route, shortlist=True)
+    brain = Brain(
+        llm,
+        tools=[clock, joke, apps, volume, search, notes, music],
+        offline=router.route,
+        shortlist=True,
+    )
     return brain, router
 
 
